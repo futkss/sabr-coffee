@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String?   @unique
+  phone         String?   @unique
+  password      String
+  role          Role      @default(CUSTOMER)
+  points        Int       @default(0)
+  createdAt     DateTime  @default(now())
+  orders        Order[]
+  subscriptions Subscription[]
+  chatMessages  ChatMessage[]
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  name          String
+  description   String
+  price         Float
+  stock         Int
+  roastLevel    String    // خفيف، متوسط، داكن
+  origin        String    // جبل صبر، إثيوبيا، كولومبيا...
+  flavorNotes   String[]  // إيحاءات (شوكولاتة، فواكه، زهور)
+  brewingMethods String[] // طرق تحضير مناسبة (V60، Aeropress...)
+  categoryId    String
+  imageUrl      String
+  isSabrSpecial Boolean   @default(false) // لتمييز بن صبر
+  category      Category  @relation(fields: [categoryId], references: [id])
+  OrderItem     OrderItem[]
+  Subscription  Subscription[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  products Product[]
+}
+
+model Order {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  totalAmount Float
+  status      String    // قيد التحضير، في الطريق، تم التوصيل
+  trackingId  String    // رقم التتبع اللحظي
+  createdAt   DateTime  @default(now())
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  frequency String   // شهري، أسبوعي
+  startDate DateTime @default(now())
+  active    Boolean  @default(true)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  role      String   // user، assistant
+  createdAt DateTime @default(now())
+}

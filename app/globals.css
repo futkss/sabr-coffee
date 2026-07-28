@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-darkBrown: #3E2723;
+  --color-brand-gold: #C58C3E;
+  --color-brand-cream: #F5EDE3;
+  --color-brand-beige: #E7D5B4;
+  --color-brand-lightBeige: #FCF8F3;
+  --color-brand-accent: #6E4F3A;
+
+  --color-glass-100: rgba(255, 255, 255, 0.1);
+  --color-glass-200: rgba(255, 255, 255, 0.2);
+  --color-glass-300: rgba(255, 255, 255, 0.3);
+  --color-glass-900: rgba(255, 255, 255, 0.9);
+}
+
+@layer base {
+  :root {
+    --glass-blur: blur(16px);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: 1rem;
+}
