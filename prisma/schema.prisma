@@ -3,7 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -13,13 +14,19 @@ enum Role {
 
 model User {
   id            String    @id @default(cuid())
+  username      String    @unique     // ✅ هذا الحقل كان مفقوداً!
   name          String
   email         String?   @unique
-  phone         String?   @unique
-  password      String
+  phone         String?   @unique     // ✅ هذا الحقل أيضاً كان مفقوداً!
+  password      String?
   role          Role      @default(CUSTOMER)
   points        Int       @default(0)
   createdAt     DateTime  @default(now())
+  
+  otp           String?
+  otpExpiry     DateTime?
+  emailVerified DateTime?
+
   orders        Order[]
   subscriptions Subscription[]
   chatMessages  ChatMessage[]
@@ -31,13 +38,13 @@ model Product {
   description   String
   price         Float
   stock         Int
-  roastLevel    String    // خفيف، متوسط، داكن
-  origin        String    // جبل صبر، إثيوبيا، كولومبيا...
-  flavorNotes   String[]  // إيحاءات (شوكولاتة، فواكه، زهور)
-  brewingMethods String[] // طرق تحضير مناسبة (V60، Aeropress...)
+  roastLevel    String
+  origin        String
+  flavorNotes   Json
+  brewingMethods Json
   categoryId    String
-  imageUrl      String
-  isSabrSpecial Boolean   @default(false) // لتمييز بن صبر
+  imageUrl      String?
+  isSabrSpecial Boolean   @default(false)
   category      Category  @relation(fields: [categoryId], references: [id])
   OrderItem     OrderItem[]
   Subscription  Subscription[]
@@ -50,14 +57,15 @@ model Category {
 }
 
 model Order {
-  id          String    @id @default(cuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
-  totalAmount Float
-  status      String    // قيد التحضير، في الطريق، تم التوصيل
-  trackingId  String    // رقم التتبع اللحظي
-  createdAt   DateTime  @default(now())
-  items       OrderItem[]
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  totalAmount   Float
+  status        String
+  trackingId    String
+  paymentMethod String    // ✅ جديد: تخزين طريقة الدفع (كاش، كريمي، جيب، إلخ)
+  createdAt     DateTime  @default(now())
+  items         OrderItem[]
 }
 
 model OrderItem {
@@ -76,7 +84,7 @@ model Subscription {
   user      User     @relation(fields: [userId], references: [id])
   productId String
   product   Product  @relation(fields: [productId], references: [id])
-  frequency String   // شهري، أسبوعي
+  frequency String
   startDate DateTime @default(now())
   active    Boolean  @default(true)
 }
@@ -86,6 +94,6 @@ model ChatMessage {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   content   String
-  role      String   // user، assistant
+  role      String
   createdAt DateTime @default(now())
 }
